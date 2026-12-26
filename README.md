@@ -18,7 +18,8 @@ YouTube URL
 youtube-transcript-api ──► caption segments (with timestamps)
    │
    ▼
-RecursiveCharacterTextSplitter (chunk_size=1000, overlap=200)
+Timestamp-based chunking at caption-segment boundaries
+(chunk_id + exact start/end timestamps preserved as metadata)
    │
    ▼
 sentence-transformers/all-MiniLM-L6-v2 embeddings (local, free)
@@ -27,10 +28,12 @@ sentence-transformers/all-MiniLM-L6-v2 embeddings (local, free)
 FAISS vector index ──► similarity retriever (top k=4)
    │
    ▼
-Grounded prompt ("answer ONLY from the transcript; otherwise say you don't know")
+Grounded prompt ("answer ONLY from the transcript; otherwise say
+'I don't know based on the provided video.'")
    │
    ▼
-Groq LLM (openai/gpt-oss-120b, temperature=0.2) ──► answer + source chunks
+Groq LLM (openai/gpt-oss-120b, temperature=0.2) ──► answer + clickable
+timestamp citations linking to the exact moment in the original video
 ```
 
 The chain is built with LangChain LCEL:
@@ -40,9 +43,18 @@ The chain is built with LangChain LCEL:
 
 - Accepts full YouTube URLs (watch / shorts / embed / live / youtu.be) or a bare video ID
 - Grounded answers with an explicit refusal for out-of-scope questions
-  ("I don't know based on the video transcript.")
-- Source chunks with approximate timestamps shown under every answer
-- Streamlit chat UI (`app.py`) plus a cleaned Colab notebook (`notebooks/youtube_Chatbot.ipynb`)
+  ("I don't know based on the provided video.")
+- **Exact timestamp citations** on every answer, e.g.
+  [02:15–02:48](https://www.youtube.com/watch?v=VIDEO_ID&t=135s) — clicking
+  jumps to that moment in the original video. Citations come only from
+  retrieved chunks; chunk timestamps are exact caption-segment boundaries,
+  never interpolated.
+- Professional Streamlit UI (`app.py`): sidebar URL/ID input + Load Video
+  with step-by-step processing status, real video title/author/thumbnail
+  (YouTube oEmbed, no API key), embedded original video, expandable
+  timestamped transcript viewer, and chat with follow-up support. Loading a
+  new video resets chat and index, so videos never mix.
+- A cleaned Colab notebook (`notebooks/youtube_Chatbot.ipynb`)
 - Clear errors for disabled captions, missing English transcript, or unavailable videos
 - API keys only from environment / `.env` — never hardcoded
 
@@ -73,9 +85,11 @@ pip install pytest langchain-core langchain-text-splitters youtube-transcript-ap
 pytest -q
 ```
 
-Unit tests cover URL/ID parsing, chunking, timestamp formatting, the
-missing-key guard, and the full chain with a fake retriever/LLM — no network
-or API key needed.
+Unit tests (27) cover URL/ID parsing, exact timestamp-chunk boundaries and
+metadata, citation link formatting, the exact refusal sentence, oEmbed
+parsing/fallback (mocked), follow-up retrieval queries, the missing-key
+guard, and the full chain with a fake retriever/LLM — no network or API
+key needed.
 
 ## Limitations (honest ones)
 
