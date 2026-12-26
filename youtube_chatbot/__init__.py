@@ -1,5 +1,33 @@
 """YouTube Transcript Chatbot — chat with any captioned YouTube video using RAG."""
 
-from .core import Answer, YouTubeChatbot, extract_video_id
+from .core import (
+    REFUSAL,
+    Answer,
+    TimestampedChunk,
+    VideoMetadata,
+    YouTubeChatbot,
+    chunk_segments,
+    citation_link,
+    extract_video_id,
+    fetch_transcript,
+    fetch_video_metadata,
+    format_citation,
+    format_timestamp,
+    split_transcript,
+)
 
-__all__ = ["Answer", "YouTubeChatbot", "extract_video_id"]
+__all__ = [
+    "REFUSAL",
+    "Answer",
+    "TimestampedChunk",
+    "VideoMetadata",
+    "YouTubeChatbot",
+    "chunk_segments",
+    "citation_link",
+    "extract_video_id",
+    "fetch_transcript",
+    "fetch_video_metadata",
+    "format_citation",
+    "format_timestamp",
+    "split_transcript",
+]
